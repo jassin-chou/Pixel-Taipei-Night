@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taipei Night · 像素台北夜景 Now Playing</title>
+<title>Pixel Taipei Night · 像素台北夜景</title>
 <style>
 :root{--p:2px;--accent:#ff2e88;--accent2:#5ef2ff;--ink:#f3e9ff;--dim:#9a86c9;--bg:#0b0618}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -23,10 +23,12 @@ body.noscan #scan{display:none}
 #clock .t .colon{animation:blink 1s steps(1) infinite}
 #clock .d{margin-top:calc(var(--p)*6);font-size:calc(var(--p)*12);color:var(--accent2);letter-spacing:calc(var(--p)*1);
   text-shadow:0 0 calc(var(--p)*4) rgba(94,242,255,.6)}
-#clock .w{margin-top:calc(var(--p)*6);font-size:calc(var(--p)*12);color:#ffe9a8;display:flex;justify-content:flex-end;align-items:center;gap:calc(var(--p)*4);
-  text-shadow:0 0 calc(var(--p)*4) rgba(255,210,74,.45)}
-#clock .w canvas{width:calc(var(--p)*11);height:calc(var(--p)*11);image-rendering:pixelated}
-#clock .w:empty{display:none}
+#nye{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);text-align:center;white-space:pre;line-height:1.1;pointer-events:none;color:#fff;
+  text-shadow:calc(var(--p)*3) 0 0 rgba(255,46,136,.9),calc(var(--p)*-3) 0 0 rgba(94,242,255,.8),0 0 calc(var(--p)*20) rgba(255,210,74,.6)}
+#nye.count{font-size:calc(var(--p)*120);animation:nyepop 1s steps(4) infinite}
+#nye.hny{font-size:calc(var(--p)*48);animation:nyeglow 1.2s steps(3) infinite}
+@keyframes nyeglow{50%{opacity:.6}}
+@keyframes nyepop{0%{transform:translate(-50%,-50%) scale(1.25)}50%,100%{transform:translate(-50%,-50%) scale(1)}}
 body.noclock #clock{display:none}
 
 /* ---------- now playing panel ---------- */
@@ -89,7 +91,8 @@ body.noclock #clock{display:none}
 <div id="fx"></div>
 <div id="scan"></div>
 
-<div id="clock"><div class="t" id="clk-t">00<span class="colon">:</span>00</div><div class="d" id="clk-d">----.--.-- ---</div><div class="w" id="clk-w"></div></div>
+<div id="clock"><div class="t" id="clk-t">00<span class="colon">:</span>00</div><div class="d" id="clk-d">----.--.-- ---</div></div>
+<div id="nye"></div>
 
 <div id="np" class="pos-br idle notime">
   <div class="np-head"><span class="dot"></span><span>NOW PLAYING</span><span class="src" id="np-src">■ IDLE</span></div>
@@ -109,15 +112,15 @@ body.noclock #clock{display:none}
 <script>
 "use strict";
 /* =========================================================================
-   pixel-taipei-night — pixel-art Taipei night live wallpaper
+   Pixel Taipei Night — pixel-art Taipei night live wallpaper
    https://github.com/jassin-chou/Pixel-Taipei-Night
    · Now Playing: Wallpaper Engine media integration / Lively --system-nowplaying
-   · Live weather: Open-Meteo (https://open-meteo.com, CC BY 4.0)
+   · Weather is picked in settings (no network access). Fireworks: New Year's Eve / always / off.
    · Open index.html?demo in a browser to preview with a fake track.
    ========================================================================= */
 
 // ---------------------------------------------------------------- settings
-const S = { weather:'live', city:0, clock:true, pixelCover:true, scan:true, fps:24, pos:'br', light:'week' };
+const S = { weather:'clear', fireworks:'nye', clock:true, pixelCover:true, scan:true, fps:24, pos:'br', light:'week' };
 const DEMO = /demo/.test(location.search + location.hash) || (window.top !== window.self && !window.wallpaperRegisterMediaPropertiesListener);
 
 // ---------------------------------------------------------------- helpers
@@ -384,7 +387,8 @@ function build101(T,u,bw){
   lg.fillRect(cx-1,yb0+3,3,1);lg.fillRect(cx-2,yb0+4,1,2);lg.fillRect(cx+2,yb0+4,1,2);lg.fillRect(cx-1,yb0+6,3,1); // ruyi
   // 8 flared segments
   const segH=Math.max(5,Math.round(6.2*u));let fl=Math.max(4,Math.round(T*0.03));fl+=fl%2;
-  for(let i=0;i<8;i++){const yB=yb0-i*segH,yT=yB-segH;trap(yT,yB,tw0+fl,tw0,'#120b28',true,1,true,true)}
+  L.t101Segs=[];
+  for(let i=0;i<8;i++){const yB=yb0-i*segH,yT=yB-segH;trap(yT,yB,tw0+fl,tw0,'#120b28',true,1,true,true);L.t101Segs.push({y:yT+1,half:(tw0+fl)/2})}
   // crown
   let yc=yb0-8*segH;
   const crown=[[0.78,3],[0.56,3],[0.36,4]];
@@ -422,6 +426,8 @@ function frame(ts){
   ctx.drawImage(L.mtn,0,0);
   ctx.drawImage(L.far,0,0);
   draw101(t);
+  stepFireworks(dt,t);
+  drawFireworks();
   drawLED(t);
   ctx.drawImage(L.mid,0,0);
   for(const f of L.flick){const on=Math.sin(t*f.sp+f.ph)+Math.sin(t*f.sp*2.7+f.ph*3)>-.3;ctx.fillStyle=on?f.c:'#100822';ctx.fillRect(f.x,f.y,f.w,f.h)}
@@ -446,6 +452,8 @@ function frame(ts){
   ctx.save();ctx.globalAlpha=.35;ctx.translate(px,GY+1);ctx.scale(1,-1);ctx.drawImage(L.person,0,-L.person.height+1);ctx.restore();
   if(WX.rain>.02)drawRain(dt);
   if(WX.snow>.02)drawSnow(dt,t);
+  drawFireworkFlash();
+  updateNYE();
   if(WX.flash>0){ctx.globalAlpha=Math.min(.45,WX.flash);ctx.fillStyle='#d8d0ff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
   requestFrameDone();
 }
@@ -536,44 +544,12 @@ function drawRain(dt){
 }
 
 
-// ---------------------------------------------------------------- weather (live via Open-Meteo, or fixed)
-const CITIES=[['臺北',25.0330,121.5654],['新北',25.0143,121.4672],['基隆',25.1283,121.7419],['桃園',24.9937,121.3010],['新竹',24.8138,120.9675],
-  ['臺中',24.1477,120.6736],['臺南',22.9999,120.2270],['高雄',22.6273,120.3014],['宜蘭',24.7570,121.7533],['花蓮',23.9871,121.6015]];
-const WXDEF={clear:{rain:0,cloud:.06,label:'晴',icon:'moon'},few:{rain:0,cloud:.35,label:'晴時多雲',icon:'moon'},cloudy:{rain:0,cloud:.75,label:'多雲',icon:'cloud'},
-  overcast:{rain:0,cloud:.95,label:'陰',icon:'cloud'},fog:{rain:0,cloud:.55,fog:1,label:'霧',icon:'fog'},drizzle:{rain:.35,cloud:.85,label:'毛毛雨',icon:'rain'},
-  rain:{rain:1,cloud:.9,label:'雨',icon:'rain'},heavy:{rain:1.6,cloud:1,label:'大雨',icon:'rain'},storm:{rain:1.5,cloud:1,storm:1,label:'雷雨',icon:'storm'},
-  snow:{rain:0,snow:1,cloud:.9,label:'雪',icon:'snow'}};
-const MANUAL=['live','clear','cloudy','drizzle','rain','heavy','storm','fog'];
-const WX={rain:0,cloud:.06,fog:0,snow:0,storm:0,wet:0,slant:.2,flash:0,target:WXDEF.clear,temp:null,kind:'clear',live:false,err:false};
-function classify(code,precip){
-  if([95,96,99].includes(code))return'storm';
-  if([71,73,75,77,85,86].includes(code))return'snow';
-  if([65,67,82].includes(code)||precip>=4)return'heavy';
-  if([61,63,66,80,81].includes(code))return'rain';
-  if([51,53,55,56,57].includes(code))return'drizzle';
-  if([45,48].includes(code))return'fog';
-  if(code===3)return'overcast';if(code===2)return'cloudy';if(code===1)return'few';return'clear'}
-function setWeather(kind){WX.kind=kind;WX.target=WXDEF[kind]||WXDEF.clear;updateWeatherLabel()}
-let wxTimer=null;
-async function fetchWeather(){
-  const [name,lat,lon]=CITIES[S.city]||CITIES[0];
-  try{
-    const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code,precipitation,cloud_cover,wind_speed_10m&timezone=auto`,{cache:'no-store'});
-    if(!r.ok)throw new Error(r.status);
-    const j=await r.json(),c=j.current;if(!c)throw new Error('no data');
-    if(S.weather!=='live')return;
-    WX.temp=Math.round(c.temperature_2m);WX.err=false;
-    WX.slant=.14+Math.min(40,c.wind_speed_10m||0)/40*.32;
-    const k=classify(c.weather_code,c.precipitation||0);
-    setWeather(k);
-    if(['clear','few','cloudy','overcast'].includes(k)&&typeof c.cloud_cover==='number')WX.target={...WX.target,cloud:Math.max(.05,c.cloud_cover/100*.95)};
-  }catch(e){WX.err=true;if(S.weather==='live'&&WX.temp===null)setWeather('clear');updateWeatherLabel()}
-}
-function applyWeatherSetting(){
-  clearInterval(wxTimer);
-  if(S.weather==='live'){fetchWeather();wxTimer=setInterval(fetchWeather,15*60*1000)}
-  else{WX.temp=null;WX.err=false;WX.slant=.22;setWeather(S.weather)}
-}
+// ---------------------------------------------------------------- weather (chosen in settings; no network access)
+const WXDEF={clear:{rain:0,cloud:.06},cloudy:{rain:0,cloud:.75},fog:{rain:0,cloud:.55,fog:1},drizzle:{rain:.35,cloud:.85},
+  rain:{rain:1,cloud:.9},heavy:{rain:1.6,cloud:1},storm:{rain:1.5,cloud:1,storm:1},snow:{rain:0,snow:1,cloud:.9}};
+const MANUAL=['clear','cloudy','drizzle','rain','heavy','storm','fog'];
+const WX={rain:0,cloud:.06,fog:0,snow:0,storm:0,wet:0,slant:.22,flash:0,target:WXDEF.clear};
+function applyWeatherSetting(){WX.target=WXDEF[S.weather]||WXDEF.clear}
 function stepWeather(dt){
   const T=WX.target,k=Math.min(1,dt*.6);
   WX.rain+=((T.rain||0)-WX.rain)*k;WX.cloud+=((T.cloud||0)-WX.cloud)*k;WX.fog+=((T.fog||0)-WX.fog)*k;
@@ -614,24 +590,69 @@ function drawBolt(dt){
 function drawSnow(dt,t){const cnt=Math.floor(L.drops.length*.5*WX.snow);ctx.fillStyle='#e8e8ff';
   for(let i=0;i<cnt;i++){const d=L.drops[i];d.y+=d.v*.1*dt;d.x+=Math.sin(t+d.ph)*6*dt-4*dt;if(d.y>GY+4){d.y=rf(-20,-2);d.x=rf(0,W+20)}
     ctx.fillRect(Math.round(d.x),Math.round(d.y),1,1);if(d.b)ctx.fillRect(Math.round(d.x)+1,Math.round(d.y),1,1)}}
-// tiny pixel weather icons
-const ICONS={
- moon:["....yyy....","..yyy......",".yyy.......",".yy........","yyy........","yyy........","yyy......y.",".yyy....yy.",".yyyyyyyyy.","..yyyyyyy..","....yyy...."],
- cloud:["...........","...........","....www....","...wwwww...",".wwwwwwwww.","wwwwwwwwwww","wwwwwwwwwww",".wwwwwwwww.","...........","...........","..........."],
- rain:["....www....","...wwwww...",".wwwwwwwww.","wwwwwwwwwww","wwwwwwwwwww",".wwwwwwwww.","...........","..b...b...b",".b...b...b.","...........","b...b...b.."],
- storm:["....www....","...wwwww...",".wwwwwwwww.","wwwwwwwwwww","wwwwwwwwwww",".wwwwwwwww.",".....yy....","....yy.....","...yyyy....",".....yy....","....y......"],
- fog:["...........","wwwwwwww...","...........","..wwwwwwwww","...........","wwwwwwwww..","...........",".wwwwwwwww.","...........","....wwwwwww","..........."],
- snow:["....www....","...wwwww...",".wwwwwwwww.","wwwwwwwwwww",".wwwwwwwww.","...........","..w...w...w","...........",".w...w...w.","...........","...w...w..."]};
-function iconCanvas(name){const rows=ICONS[name]||ICONS.moon;const c=document.createElement('canvas');c.width=11;c.height=11;const g=c.getContext('2d');
-  const pal={y:'#ffe9a8',w:'#c9c3ec',b:'#5ef2ff'};for(let y=0;y<11;y++)for(let x=0;x<11;x++){const k=rows[y][x];if(pal[k]){g.fillStyle=pal[k];g.fillRect(x,y,1,1)}}return c}
-function updateWeatherLabel(){
-  const el=document.getElementById('clk-w');el.textContent='';
-  const T=WX.target;el.appendChild(iconCanvas(T.icon));
-  const sp=document.createElement('span');
-  if(S.weather==='live'){const city=(CITIES[S.city]||CITIES[0])[0];
-    sp.textContent=WX.temp!==null?`${city} ${WX.temp}°C ${T.label}`:(WX.err?`${city} 天氣離線`:`${city} 讀取中…`)}
-  else sp.textContent=T.label;
-  el.appendChild(sp);
+// ---------------------------------------------------------------- fireworks (Taipei 101 New Year style)
+const FWCOL=['#ff3a6e','#ffd24a','#5ef2ff','#3dff7a','#b06bff','#ff8a2a','#ffffff'];
+const FW={scale:1,parts:[],rockets:[],next:1.2,lastBass:0,flash:0,flashCol:'#ffffff'};
+function nyeInfo(){ // seconds to the coming New Year (local time) and whether we're in the NYE window
+  const d=new Date(),y=d.getFullYear(),m=d.getMonth(),dd=d.getDate(),h=d.getHours();
+  const next=new Date(m===0&&dd===1&&h<1?y:y+1,0,1,0,0,0);
+  return{toMid:(next-d)/1000,since:(d-new Date(y,0,1,0,0,0))/1000,year:m===0?y:y+1,
+    window:(m===11&&dd===31&&h>=23)||(m===0&&dd===1&&h<1)};
+}
+function fireworksActive(){if(S.fireworks==='on')return true;if(S.fireworks==='nye')return nyeInfo().window;return false}
+function launchRocket(fromTower){
+  if(fromTower&&L.t101Segs){towerShot();return}
+  FW.rockets.push({x:L.tx+rf(-W*.28,W*.28),y:GY,ty:rf(H*.07,H*.34),v:rf(95,140),col:pick(FWCOL),type:pick(['sphere','sphere','ring','willow','crackle'])});
+}
+function towerShot(){ // sparks fired sideways out of the 101 segments
+  const segs=L.t101Segs,col=pick(['#ffffff','#ffd24a',pick(FWCOL)]),start=ri(0,segs.length-3),n=ri(2,4);
+  for(let s=start;s<Math.min(segs.length,start+n);s++){const g=segs[s];
+    for(const side of[-1,1])for(let i=0;i<9;i++){const x=L.tx+side*g.half,y=g.y+ri(0,1);
+      FW.parts.push({x,y,px:x,py:y,vx:side*rf(18,48),vy:rf(-14,6),life:rf(.5,1.1),max:1.1,col,g:22,drag:2.2,crack:false})}}
+}
+function burst(x,y,col,type){
+  const col2=pick(FWCOL),n=type==='ring'?40:type==='willow'?56:ri(56,80);
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2+rf(-.08,.08);
+    const sp=(type==='ring'?50:type==='willow'?rf(22,40):rf(28,58))*FW.scale,life=type==='willow'?rf(2.4,3.1):rf(1.2,1.8);
+    FW.parts.push({x,y,px:x,py:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,col:type==='willow'?'#ffcf7a':(i%3===0?col2:col),
+      g:type==='willow'?10:14,drag:type==='willow'?1.3:1.6,crack:type==='crackle'})}
+  FW.flash=.14;FW.flashCol=col;
+  if(FW.parts.length>1100)FW.parts.splice(0,FW.parts.length-1100);
+}
+function stepFireworks(dt,t){
+  if(fireworksActive()){
+    const ny=nyeInfo(),finale=ny.since>=0&&ny.since<60;
+    const live=audio&&performance.now()-audioT<1500;
+    if(live){let low=0;for(let i=0;i<6;i++)low+=Math.max(audio[i]||0,audio[i+64]||0);low/=6;
+      if(low>.5&&t-FW.lastBass>.33){FW.lastBass=t;launchRocket(Math.random()<.3)}}   // bass hits launch extra shells
+    FW.next-=dt*(finale?3:1);
+    if(FW.next<=0){FW.next=live?rf(.9,2):rf(.35,1);launchRocket(Math.random()<.28);if(Math.random()<.3)launchRocket(false);if(finale&&Math.random()<.5)launchRocket(true)}
+  }
+  for(let i=FW.rockets.length-1;i>=0;i--){const r=FW.rockets[i];r.y-=r.v*dt;r.v=Math.max(40,r.v-30*dt);r.x+=Math.sin(t*9+i)*3*dt;
+    if(r.y<=r.ty){burst(r.x,r.y,r.col,r.type);FW.rockets.splice(i,1)}}
+  for(let i=FW.parts.length-1;i>=0;i--){const p=FW.parts[i];p.life-=dt;if(p.life<=0){FW.parts.splice(i,1);continue}
+    p.px=p.x;p.py=p.y;const k=Math.max(0,1-p.drag*dt);p.vx*=k;p.vy=p.vy*k+p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  FW.flash=Math.max(0,FW.flash-dt);
+}
+function drawFireworks(){
+  if(!FW.rockets.length&&!FW.parts.length)return;
+  for(const r of FW.rockets){const x=Math.round(r.x),y=Math.round(r.y);ctx.fillStyle='#fff2c0';ctx.fillRect(x,y,1,1);
+    ctx.globalAlpha=.45;ctx.fillStyle='#ffb05a';ctx.fillRect(x,y+1,1,2);ctx.globalAlpha=.2;ctx.fillRect(x,y+3,1,3);ctx.globalAlpha=1}
+  for(const p of FW.parts){const f=p.life/p.max;if(p.crack&&f<.35&&Math.random()<.5)continue;
+    ctx.globalAlpha=Math.min(1,f*1.4)*.35;ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.px),Math.round(p.py),1,1);
+    if(f>.45){ctx.globalAlpha=.16*f;ctx.fillStyle=p.col;ctx.fillRect(Math.round(p.x)-1,Math.round(p.y)-1,3,3)}
+    ctx.globalAlpha=Math.min(1,f*1.6);ctx.fillStyle=f>.8?'#ffffff':p.col;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1)}
+  ctx.globalAlpha=1;
+}
+function drawFireworkFlash(){if(FW.flash>0){ctx.globalAlpha=FW.flash*.35;ctx.fillStyle=FW.flashCol;ctx.fillRect(0,0,W,GY);ctx.globalAlpha=1}}
+// New Year countdown overlay (hidden when fireworks are switched off)
+let nyeShown='';
+function updateNYE(){
+  let txt='',cls='';
+  if(S.fireworks!=='off'){const n=nyeInfo();
+    if(n.toMid>0&&n.toMid<=10){txt=String(Math.ceil(n.toMid));cls='count'}
+    else if(n.since>=0&&n.since<60){txt=`${n.year}\n新年快樂`;cls='hny'}}
+  if(txt!==nyeShown){nyeShown=txt;const el=document.getElementById('nye');el.textContent=txt;el.className=cls}
 }
 
 // ---------------------------------------------------------------- Now Playing UI
@@ -731,14 +752,15 @@ function applySettings(){
   npEl.classList.remove('pos-br','pos-bl','pos-bc');npEl.classList.add('pos-'+S.pos);
 }
 const POS=['br','bl','bc'];
+const FWMODE=['nye','on','off'];
 
 // ---------------------------------------------------------------- Wallpaper Engine bridge
 window.wallpaperPropertyListener={
   applyUserProperties(p){
     if(p.panelpos)S.pos=POS[+p.panelpos.value]||'br';
     if(p.showclock)S.clock=!!p.showclock.value;
-    if(p.weather){S.weather=MANUAL[+p.weather.value]||'live';applyWeatherSetting()}
-    if(p.city){S.city=+p.city.value||0;if(S.weather==='live')applyWeatherSetting()}
+    if(p.weather){S.weather=MANUAL[+p.weather.value]||'clear';applyWeatherSetting()}
+    if(p.fireworks)S.fireworks=FWMODE[+p.fireworks.value]||'nye';
     if(p.scanlines)S.scan=!!p.scanlines.value;
     if(p.pixelcover){S.pixelCover=!!p.pixelcover.value}
     if(p.towerlight)S.light=+p.towerlight.value===1?'cover':'week';
@@ -771,8 +793,8 @@ window.livelyAudioListener=function(a){audio=a;audioT=performance.now()};
 window.livelyPropertyListener=function(name,val){
   if(name==='panelPos')S.pos=POS[+val]||'br';
   else if(name==='showClock')S.clock=!!val;
-  else if(name==='weather'){S.weather=MANUAL[+val]||'live';applyWeatherSetting()}
-  else if(name==='city'){S.city=+val||0;if(S.weather==='live')applyWeatherSetting()}
+  else if(name==='weather'){S.weather=MANUAL[+val]||'clear';applyWeatherSetting()}
+  else if(name==='fireworks')S.fireworks=FWMODE[+val]||'nye';
   else if(name==='scanlines')S.scan=!!val;
   else if(name==='pixelCover')S.pixelCover=!!val;
   else if(name==='fps')S.fps=+val||30;

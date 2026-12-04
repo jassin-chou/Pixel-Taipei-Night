@@ -1,7 +1,7 @@
 # Pixel Taipei Night · 像素台北夜景
 
-Pixel-art Taipei night live wallpaper with Spotify now-playing & live weather
-像素風台北夜景動態桌布，即時顯示播放中的歌曲與天氣
+Pixel-art Taipei night live wallpaper with Spotify now-playing, weather & Taipei 101 fireworks
+像素風台北夜景動態桌布，即時顯示播放中的歌曲，可選天氣與 101 跨年煙火
 
 ![screenshot](docs/screenshot.png)
 
@@ -11,19 +11,23 @@ Pixel-art Taipei night live wallpaper with Spotify now-playing & live weather
 
 ## 中文
 
-Windows 的像素風台北夜景動態桌布。即時顯示 Spotify 播放中的歌曲與封面，會跟著即時天氣變化，101 每天依星期亮不同顏色。支援 [Lively Wallpaper](https://www.rocksdanister.com/lively/)（免費）與 [Wallpaper Engine](https://store.steampowered.com/app/431960/)。
+Windows 的像素風台北夜景動態桌布。即時顯示 Spotify 播放中的歌曲與封面，可以自選天氣、開關 101 跨年煙火，101 每天依星期亮不同顏色。支援 [Lively Wallpaper](https://www.rocksdanister.com/lively/)（免費）與 [Wallpaper Engine](https://store.steampowered.com/app/431960/)。
 
 ### 特色
 
 - **Now Playing 面板**：歌名、歌手、專輯、封面（像素化處理）、等化器、播放進度；面板主色會跟著封面變色
-- **即時天氣**：晴、多雲、霧、毛毛雨、雨、大雨、雷雨（會打雷閃光），時鐘下方顯示城市、溫度與天氣；也可以固定成晴天不下雨
+- **天氣自選**：晴朗、多雲、毛毛雨、下雨、大雨、雷雨（會打雷閃光）、起霧，切換時平順過渡
+- **101 煙火**：從 101 各節側面噴出火花，搭配空中的圓形、環形、垂柳、閃爍煙火；有音樂時會跟著低音加發。可以選跨年夜自動施放（含最後 10 秒倒數與新年快樂）、一直放，或關閉
 - **台北 101**：燈光照星期幾變色（一紅、二橙、三黃、四綠、五藍、六靛、日紫），也可以改成跟隨歌曲封面顏色
 - **城市細節**：高架捷運、機車車流與黃色計程車、夜市燈籠、霓虹與燈箱招牌、屋頂水塔與鐵皮屋、撐傘的路人、濕馬路倒影、偶爾飛過的飛機
 - **屋頂 LED 看板**跑馬燈顯示目前歌名，右側看板是跟著音樂跳的音量條
 - 像素時鐘、中文字型使用台灣開源像素字型「俐方體 11 號」
 
+![fireworks](docs/fireworks.png)
+<sub>跨年煙火與新年快樂畫面 · New Year fireworks</sub>
+
 ![weather](docs/weather.png)
-<sub>左上：晴　右上：毛毛雨　左下：雷雨（閃電瞬間）　右下：霧</sub>
+<sub>左上：晴朗　右上：毛毛雨　左下：雷雨（閃電瞬間）　右下：起霧 · clear / drizzle / storm / fog</sub>
 
 ### 安裝
 
@@ -49,10 +53,10 @@ Windows 的像素風台北夜景動態桌布。即時顯示 Spotify 播放中的
 | 設定 | 選項 |
 |---|---|
 | 播放面板位置 | 右下 / 左下 / 中下 |
-| 天氣 | 即時天氣（預設）/ 晴朗 / 多雲 / 毛毛雨 / 下雨 / 大雨 / 雷雨 / 起霧 |
-| 即時天氣城市 | 臺北、新北、基隆、桃園、新竹、臺中、臺南、高雄、宜蘭、花蓮 |
+| 天氣 | 晴朗（預設）/ 多雲 / 毛毛雨 / 下雨 / 大雨 / 雷雨 / 起霧 |
+| 煙火 | 跨年夜自動（12/31 23:00 – 1/1 01:00，預設）/ 一直放 / 關閉 |
 | 101 燈光 | 依星期 / 跟隨歌曲封面顏色 |
-| 顯示時鐘與天氣、像素化封面、CRT 掃描線 | 開 / 關 |
+| 顯示時鐘、像素化封面、CRT 掃描線 | 開 / 關 |
 | FPS 上限（Lively） | 預設 24，越低越省電 |
 
 ### 運作原理
@@ -63,23 +67,24 @@ Windows 的像素風台北夜景動態桌布。即時顯示 Spotify 播放中的
 
 - **面板一直顯示 NO SIGNAL**：確認音樂正在播放，且按鍵盤音量鍵時 Windows 有跳出媒體卡片。用 Wallpaper Engine 的話，請確認有開啟「媒體整合」。
 - **Lively 沒有進度條**：Lively 不提供播放進度，這是正常的；Wallpaper Engine 會顯示進度條。
-- **時鐘下方顯示「天氣離線」**：抓不到天氣資料（例如沒有網路），畫面會維持晴天，恢復連線後 15 分鐘內會自動更新。
+- **跨年倒數準不準**：倒數和煙火都照電腦的系統時間，記得開啟 Windows 的自動校時。
 - **覺得吃效能**：把 FPS 調到 15，關閉 CRT 掃描線，並在 Lively 設定中把「使用電池時」設為暫停。
 
 ### 隱私
 
-播放資訊只在本機處理，不會上傳。唯一的網路連線是每 15 分鐘向 [Open-Meteo](https://open-meteo.com/) 查詢所選城市的天氣，只會送出該城市的座標。
+完全不連網：播放資訊只在本機處理，桌布不會向任何伺服器傳送資料。
 
 ---
 
 ## English
 
-A pixel-art Taipei night live wallpaper for Windows. Shows what's playing on Spotify with album art, follows live weather, and lights up Taipei 101 in its daily color. Works with [Lively Wallpaper](https://www.rocksdanister.com/lively/) (free) and [Wallpaper Engine](https://store.steampowered.com/app/431960/).
+A pixel-art Taipei night live wallpaper for Windows. Shows what's playing on Spotify with album art, lets you pick the weather, sets off Taipei 101 New Year fireworks, and lights up Taipei 101 in its daily color. Works with [Lively Wallpaper](https://www.rocksdanister.com/lively/) (free) and [Wallpaper Engine](https://store.steampowered.com/app/431960/).
 
 ### Features
 
 - **Now Playing panel**: title, artist, album, pixelated cover art, equalizer, and progress bar. The panel's accent color follows the album cover.
-- **Live weather**: clear, cloudy, fog, drizzle, rain, heavy rain, and thunderstorms with lightning. City, temperature, and conditions appear under the clock. You can also lock it to a fixed weather, such as clear with no rain.
+- **Weather of your choice**: clear, cloudy, drizzle, rain, heavy rain, thunderstorm with lightning, or fog, with smooth transitions.
+- **Taipei 101 fireworks**: sparks shoot sideways out of each 101 segment while peony, ring, willow, and crackle shells burst overhead. Extra shells fire on bass hits when music is playing. Choose New Year's Eve (with a 10-second countdown and a Happy New Year message), always on, or off.
 - **Taipei 101** changes color by weekday (Mon red, Tue orange, Wed yellow, Thu green, Fri blue, Sat indigo, Sun purple), or can follow the album color instead.
 - **City details**: elevated MRT, swarms of scooters and yellow taxis, night-market lanterns, neon and lightbox shop signs, rooftop water tanks and tin shacks, a pedestrian with an umbrella, reflections on wet streets, and the occasional passing plane.
 - A **rooftop LED billboard** scrolls the current song title, and a side billboard shows a music-reactive spectrum.
@@ -107,10 +112,10 @@ Download `TaipeiNight-wallpaper.zip` from [Releases](../../releases/latest).
 | Setting | Options |
 |---|---|
 | Panel position | bottom-right / bottom-left / bottom-center |
-| Weather | Live (default) / Clear / Cloudy / Drizzle / Rain / Heavy rain / Storm / Fog |
-| Live weather city | Taipei, New Taipei, Keelung, Taoyuan, Hsinchu, Taichung, Tainan, Kaohsiung, Yilan, Hualien |
+| Weather | Clear (default) / Cloudy / Drizzle / Rain / Heavy rain / Storm / Fog |
+| Fireworks | New Year's Eve (Dec 31 23:00 – Jan 1 01:00, default) / Always / Off |
 | Taipei 101 lighting | By weekday / Follow album color |
-| Clock & weather, pixelated cover, CRT scanlines | on / off |
+| Clock, pixelated cover, CRT scanlines | on / off |
 | FPS cap (Lively) | default 24; lower saves power |
 
 ### How it works
@@ -121,12 +126,12 @@ The wallpaper is a web page (`wallpaper/index.html`). The scene is drawn on a ca
 
 - **Panel stays on "NO SIGNAL"**: Make sure something is playing and that the Windows media flyout appears when you press a volume key. On Wallpaper Engine, also make sure media integration is enabled.
 - **No progress bar on Lively**: Lively doesn't expose playback position, so this is expected. Wallpaper Engine shows the progress bar.
-- **"天氣離線" (weather offline) under the clock**: The weather couldn't be fetched, so the scene stays clear. It retries every 15 minutes.
+- **Countdown timing**: The countdown and fireworks follow your PC clock, so keep Windows time sync on.
 - **Performance**: Lower the FPS to 15, turn off CRT scanlines, and set Lively to pause on battery.
 
 ### Privacy
 
-Track info is processed locally and never uploaded. The only network request is a weather lookup to [Open-Meteo](https://open-meteo.com/) every 15 minutes, which sends only the selected city's coordinates.
+No network access at all. Track info is processed locally, and the wallpaper sends nothing to any server.
 
 ---
 
@@ -134,7 +139,7 @@ Track info is processed locally and never uploaded. The only network request is 
 
 ```
 wallpaper/
-├─ index.html              # 桌布本體 · the wallpaper (scene, panel, weather)
+├─ index.html              # 桌布本體 · the wallpaper (scene, panel, weather, fireworks)
 ├─ cubic11-font.js         # 內嵌像素字型 · embedded pixel font (base64)
 ├─ LivelyInfo.json         # Lively 桌布資訊 · Lively metadata
 ├─ LivelyProperties.json   # Lively 設定選單 · Lively settings
@@ -150,7 +155,6 @@ To build the release zip, zip the **contents** of `wallpaper/` so that the files
 ## Credits · 致謝
 
 - Font: [Cubic 11 / 俐方體 11 號](https://github.com/ACh-K/Cubic-11) by ACh-K, [SIL Open Font License 1.1](wallpaper/OFL-Cubic11.txt)
-- Weather data: [Open-Meteo.com](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 - Built for [Lively Wallpaper](https://github.com/rocksdanister/lively) and [Wallpaper Engine](https://www.wallpaperengine.io/)
 
 ## License · 授權
