@@ -30,6 +30,7 @@ body.noscan #scan{display:none}
 @keyframes nyeglow{50%{opacity:.6}}
 @keyframes nyepop{0%{transform:translate(-50%,-50%) scale(1.25)}50%,100%{transform:translate(-50%,-50%) scale(1)}}
 body.noclock #clock{display:none}
+html.still #np,html.still #clock,html.still #nye{display:none}
 
 /* ---------- now playing panel ---------- */
 #np{position:fixed;width:calc(var(--p)*236);font-size:calc(var(--p)*12);line-height:1.25;
@@ -108,6 +109,7 @@ body.noclock #clock{display:none}
   <div class="np-prog"><span id="t-cur">0:00</span><div class="bar"><div id="bar-fill"></div></div><span id="t-dur">0:00</span></div>
 </div>
 
+<script>window.PTN_PRESET=null;</script>
 <script src="cubic11-font.js"></script>
 <script>
 "use strict";
@@ -120,8 +122,10 @@ body.noclock #clock{display:none}
    ========================================================================= */
 
 // ---------------------------------------------------------------- settings
-const S = { weather:'clear', fireworks:'nye', clock:true, pixelCover:true, scan:true, fps:24, pos:'br', light:'week' };
-const DEMO = /demo/.test(location.search + location.hash) || (window.top !== window.self && !window.wallpaperRegisterMediaPropertiesListener);
+const S = { weather:'clear', fireworks:'nye', clock:true, pixelCover:true, scan:true, fps:24, pos:'br', light:'week',
+            lightColor:'#ff3a6e', seed:20261204, bigSign:'臺北', ledText:'' };
+if(window.PTN_PRESET&&typeof window.PTN_PRESET==='object')Object.assign(S,window.PTN_PRESET);
+const DEMO = (/demo/.test(location.search + location.hash) || (window.top !== window.self && !window.wallpaperRegisterMediaPropertiesListener)) && !/[?&]still\b/.test(location.search);
 
 // ---------------------------------------------------------------- helpers
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -210,7 +214,7 @@ function lightbox(M,bg,fg){const P=padMask(M,2);const w=P.w+2,h=P.h+2;const[c,g]
 
 // ---------------------------------------------------------------- build static layers
 function build(){
-  R=mulberry32(20261204);
+  R=mulberry32((S.seed|0)||20261204);
   GY=H-Math.round(H*0.13);
   L={blink:[],flick:[],signs:[],drops:[],splash:[],stars:[],lanterns:[],veh:[]};
 
@@ -325,10 +329,13 @@ function build(){
     if(R()<.35){const c=pick(['#ffb85c','#ffe9b0','#7ee9ff']);ng.fillStyle=mix(c,'#000',.35);ng.fillRect(xx,yy,5,5);
       ng.fillStyle='#07040f';ng.fillRect(xx+2,yy,1,5);ng.fillRect(xx,yy+2,5,1)} // window with iron grille
     else if(R()<.35){ng.fillStyle='#1d1a2a';ng.fillRect(xx,yy+6,5,3);ng.fillStyle='#2e2a40';ng.fillRect(xx,yy+6,5,1);ng.fillStyle='#0d0b16';ng.fillRect(xx+1,yy+7,2,1)}}
-  {const M=scaleMask(stackV(['臺','北'].map(c=>textMask(c,12)),1),2);const sp=neonSprite(M,'#ff3a6e',{pad:4});
-    L.signs.push({sp,x:lw-Math.round(sp.w*0.35),y:Math.round(H*0.11),layer:'near',ph:3.3,bad:false});}
-  {const a=lightbox(stackV([...'牛肉麵'].map(c=>textMask(c,12)),1),'#f4efe0','#c0242b');L.signs.push({sp:a,x:lw-a.w-4,y:Math.round(H*0.44),layer:'near',ph:0,bad:false});
-   const b=lightbox(stackV([...'珍珠奶茶'].map(c=>textMask(c,12)),1),'#ffd24a','#3a1d0a');L.signs.push({sp:b,x:lw-a.w-b.w-8,y:Math.round(H*0.5),layer:'near',ph:0,bad:false});}
+  let bigBottom=0;
+  {const chars=[...String(S.bigSign||'臺北').replace(/\s+/g,'')].slice(0,4);if(!chars.length)chars.push('臺','北');
+    const M=scaleMask(stackV(chars.map(c=>textMask(c,12)),1),2);const sp=neonSprite(M,'#ff3a6e',{pad:4});
+    const y=Math.round(H*0.11);bigBottom=y+sp.h;L.signs.push({sp,x:lw-Math.round(sp.w*0.35),y,layer:'near',ph:3.3,bad:false});}
+  {const ly=Math.max(Math.round(H*0.44),bigBottom+4);
+   const a=lightbox(stackV([...'牛肉麵'].map(c=>textMask(c,12)),1),'#f4efe0','#c0242b');L.signs.push({sp:a,x:lw-a.w-4,y:ly,layer:'near',ph:0,bad:false});
+   const b=lightbox(stackV([...'珍珠奶茶'].map(c=>textMask(c,12)),1),'#ffd24a','#3a1d0a');L.signs.push({sp:b,x:lw-a.w-b.w-8,y:ly+Math.round(H*0.06),layer:'near',ph:0,bad:false});}
   const rx=W-rw;
   ng.fillStyle=body;ng.fillRect(rx,Math.round(H*0.1),rw,H);ng.fillStyle='#0d2f3f';ng.fillRect(rx,Math.round(H*0.1),1,H);
   ng.fillStyle='#15101f';
@@ -401,22 +408,29 @@ function tint101(col){const[c,g]=mk(W,H);g.drawImage(L.t101.lit,0,0);g.globalCom
 
 // ---------------------------------------------------------------- LED billboard text
 let shipText='',shipMask=null;
-function setShipText(t){if(t===shipText&&shipMask)return;shipText=t;shipMask=textMask(t||'臺北 TAIPEI ◆ 今晚也辛苦了 ◆ ',12)}
+function setShipText(t,force){if(!force&&t===shipText&&shipMask)return;shipText=t;shipMask=textMask(t||(S.ledText?S.ledText+'   ◆   ':'臺北 TAIPEI ◆ 今晚也辛苦了 ◆ '),12)}
 
 // ---------------------------------------------------------------- audio
 let audio=null,audioT=0;
 function bands(n){const out=new Array(n);const now=performance.now()/1000;const live=audio&&performance.now()-audioT<1500;
   for(let i=0;i<n;i++){
     if(live){const per=Math.floor(64/n);let s=0;for(let k=0;k<per;k++){const j=i*per+k;s+=Math.max(audio[j]||0,audio[j+64]||0)}out[i]=Math.min(1,(s/per)*1.6)}
-    else if(NP.state==='playing'){out[i]=Math.max(0,.35+.3*Math.sin(now*6+i*.9)*Math.sin(now*2.3+i*.37)+.2*Math.sin(now*11+i*2.1))*(1-i/n*.4)}
+    else if(NP.state==='playing'||STILL||STILL_PV){out[i]=Math.max(0,.35+.3*Math.sin(now*6+i*.9)*Math.sin(now*2.3+i*.37)+.2*Math.sin(now*11+i*2.1))*(1-i/n*.4)}
     else out[i]=.04}return out}
 
 // ---------------------------------------------------------------- render loop
 let lastDraw=0;
+let STILL=false;
+const STILL_PV=/[?&]still\b/.test(location.search);
 function frame(ts){
   requestAnimationFrame(frame);
-  if(ts-lastDraw<1000/S.fps-1)return;
-  const dt=Math.min(.1,(ts-(lastDraw||ts))/1000);lastDraw=ts;const t=ts/1000;
+  if(STILL||ts-lastDraw<1000/S.fps-1)return;
+  const dt=Math.min(.1,(ts-(lastDraw||ts))/1000);lastDraw=ts;
+  drawScene(ts/1000,dt);
+  updateNYE();
+  requestFrameDone();
+}
+function drawScene(t,dt){
   ctx.drawImage(L.sky,0,0);
   for(const s of L.stars){ctx.fillStyle=Math.sin(t*s.sp+s.ph)>.5?'#fff':'#3a2f6a';ctx.fillRect(s.x,s.y,1,1)}
   stepWeather(dt);
@@ -453,12 +467,46 @@ function frame(ts){
   if(WX.rain>.02)drawRain(dt);
   if(WX.snow>.02)drawSnow(dt,t);
   drawFireworkFlash();
-  updateNYE();
   if(WX.flash>0){ctx.globalAlpha=Math.min(.45,WX.flash);ctx.fillStyle='#d8d0ff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1}
-  requestFrameDone();
 }
+// ---------------------------------------------------------------- still image export (used by the web generator)
+let keepLED='';
+window.renderStill=function(tw,th,opt={}){
+  STILL=true;
+  try{
+    const sc=Math.max(2,Math.round(th/270));SC=sc;H=Math.ceil(th/sc);W=Math.ceil(tw/sc);
+    cv.width=W;cv.height=H;ctx.imageSmoothingEnabled=false;
+    build();keepLED=shipText;shipMask=textMask(S.ledText||'臺北 TAIPEI',12);
+    for(const k of['rain','cloud','fog','snow','storm'])WX[k]=WX.target[k]||0;WX.wet=WX.target.rain?1:0;WX.flash=0;
+    FW.parts.length=0;FW.rockets.length=0;FW.flash=0;
+    Object.assign(L.train,{wait:0,dir:1,x:Math.round(W*0.33)});L.plane.wait=99;L.bolt.t=99;
+    const fw=S.fireworks==='on',dt=1/24;let t=100;
+    for(let i=0;i<72;i++){
+      if(fw&&i===58){burst(L.tx-W*.13,H*.17,pick(FWCOL),'sphere');burst(L.tx+W*.15,H*.13,pick(FWCOL),'ring');
+        burst(L.tx-W*.02,H*.08,'#ffcf7a','willow');burst(L.tx+W*.3,H*.24,pick(FWCOL),'crackle');towerShot();towerShot()}
+      if(i===70&&WX.target.storm)L.bolt.t=1e-4;
+      drawScene(t,dt);t+=dt;
+    }
+    WX.flash=WX.target.storm?.12:0;FW.flash=Math.min(FW.flash,.05);drawScene(t,1e-4);
+    const out=document.createElement('canvas');out.width=tw;out.height=th;const o=out.getContext('2d');o.imageSmoothingEnabled=false;
+    o.drawImage(cv,0,0,W,H,0,0,W*sc,H*sc);
+    if(opt.scan){o.fillStyle='rgba(0,0,0,.11)';for(let y=sc-1;y<th;y+=sc)o.fillRect(0,y,tw,1)}
+    o.save();o.setTransform(tw/th,0,0,1,tw/2,th*.45);const r=Math.hypot(th*.5,th*.55);
+    const gr=o.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(3,0,12,0)');gr.addColorStop(.55,'rgba(3,0,12,0)');gr.addColorStop(1,'rgba(3,0,12,.55)');
+    o.fillStyle=gr;o.fillRect(-th,-th,th*2,th*2);o.restore();
+    return out;
+  }finally{STILL=false;resize();setShipText(keepLED,true)}
+};
+// live preview from the generator page
+window.applyPreset=function(p){
+  const relayout=['seed','bigSign'].some(k=>k in p&&p[k]!==S[k]);
+  Object.assign(S,p);applySettings();applyWeatherSetting();
+  if(relayout)resize();
+  if(!NP.title)setShipText('',true);
+};
+if(/[?&]still\b/.test(location.search))document.documentElement.classList.add('still');
 function draw101(t){
-  const col=S.light==='cover'?accentCache:WEEK[new Date().getDay()];
+  const col=S.light==='cover'?accentCache:S.light==='custom'?(S.lightColor||'#ff3a6e'):WEEK[new Date().getDay()];
   if(col!==L.t101.col)tint101(col);
   ctx.drawImage(L.t101.body,0,0);
   const pulse=.22+.06*Math.sin(t*1.5);
@@ -473,7 +521,7 @@ function drawLED(t){
   ctx.fillStyle='#120c24';ctx.fillRect(b.x+6,b.y+b.h,2,GY-b.y);ctx.fillRect(b.x+b.w-8,b.y+b.h,2,GY-b.y);
   for(let yy=b.y+b.h+4;yy<GY;yy+=6){ctx.fillRect(b.x+6,yy,b.w-12,1)}
   ctx.fillStyle='#0a0618';ctx.fillRect(b.x-1,b.y-1,b.w+2,b.h+2);ctx.fillStyle='#120830';ctx.fillRect(b.x,b.y,b.w,b.h);
-  if(shipMask){const total=shipMask.w+b.w,off=Math.floor((t*14)%total);
+  if(shipMask){const total=shipMask.w+b.w,off=STILL?(shipMask.w<=b.w-4?Math.round((b.w+shipMask.w)/2):b.w-2):Math.floor((t*14)%total);
     ctx.save();ctx.beginPath();ctx.rect(b.x+1,b.y+1,b.w-2,b.h-2);ctx.clip();
     paintMask(ctx,shipMask,b.x+b.w-off,b.y+Math.round((b.h-shipMask.h)/2),accentCache,1);ctx.restore()}
   ctx.globalAlpha=.08;ctx.fillStyle='#000';for(let yy=b.y+1;yy<b.y+b.h;yy+=2)ctx.fillRect(b.x,yy,b.w,1);
@@ -763,7 +811,7 @@ window.wallpaperPropertyListener={
     if(p.fireworks)S.fireworks=FWMODE[+p.fireworks.value]||'nye';
     if(p.scanlines)S.scan=!!p.scanlines.value;
     if(p.pixelcover){S.pixelCover=!!p.pixelcover.value}
-    if(p.towerlight)S.light=+p.towerlight.value===1?'cover':'week';
+    if(p.towerlight)S.light=['week','cover','custom'][+p.towerlight.value]||'week';
     applySettings();
   },
   applyGeneralProperties(p){if(p.fps)S.fps=Math.max(10,Math.min(60,p.fps))}
@@ -798,7 +846,7 @@ window.livelyPropertyListener=function(name,val){
   else if(name==='scanlines')S.scan=!!val;
   else if(name==='pixelCover')S.pixelCover=!!val;
   else if(name==='fps')S.fps=+val||30;
-  else if(name==='towerLight')S.light=+val===1?'cover':'week';
+  else if(name==='towerLight')S.light=['week','cover','custom'][+val]||'week';
   applySettings();
 };
 

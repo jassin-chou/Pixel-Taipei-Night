@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>像素台北夜景桌布產生器 · Pixel Taipei Night</title>
+<meta name="description" content="自訂你的像素風台北夜景桌布：天氣、101 燈光、霓虹招牌、煙火，一鍵下載高解析度桌布或動態版。">
+<meta property="og:title" content="像素台北夜景桌布產生器 · Pixel Taipei Night">
+<meta property="og:description" content="自訂天氣、101 燈光、霓虹招牌與煙火，下載你的像素台北桌布。">
+<meta property="og:image" content="docs/screenshot.png">
+<script src="wallpaper/cubic11-font.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--pink:#ff2e88;--cyan:#5ef2ff;--gold:#ffd24a;--ink:#f3e9ff;--dim:#9a86c9;--bg:#0b0618;--panel:#140b2a;--line:#2e1c5c;--u:2px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:"Cubic11","Microsoft JhengHei","PingFang TC",monospace;font-size:16px;line-height:1.5;min-height:100vh;
+  background:radial-gradient(ellipse at 50% -10%,#2a0f4a 0,transparent 60%),var(--bg)}
+a{color:var(--cyan)}
+.px{box-shadow:0 calc(var(--u)*-2) 0 0 var(--c,var(--line)),0 calc(var(--u)*2) 0 0 var(--c,var(--line)),calc(var(--u)*-2) 0 0 0 var(--c,var(--line)),calc(var(--u)*2) 0 0 0 var(--c,var(--line))}
+header{display:flex;align-items:center;gap:16px;padding:18px 28px;flex-wrap:wrap}
+header h1{font-size:24px;font-weight:normal;letter-spacing:1px;color:#fff;text-shadow:2px 0 0 rgba(255,46,136,.85),-2px 0 0 rgba(94,242,255,.7)}
+header h1 small{display:block;font-size:13px;color:var(--dim);text-shadow:none;letter-spacing:2px}
+header .gh{margin-left:auto;font-size:14px;text-decoration:none;padding:6px 12px;background:var(--panel);--c:var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:28px;padding:0 28px 28px;align-items:start}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+.stage-wrap{position:sticky;top:16px}
+.tabs{display:flex;gap:10px;margin-bottom:14px}
+.tab{font:inherit;font-size:14px;color:var(--dim);background:var(--panel);border:0;padding:6px 14px;cursor:pointer;--c:var(--line)}
+.tab[aria-pressed=true]{color:#0b0618;background:var(--cyan);--c:var(--cyan)}
+.stage{position:relative;width:100%;overflow:hidden;background:#05021a;--c:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 0 4px #05020f,0 0 36px rgba(255,46,136,.35)}
+.stage iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none}
+.hint{margin-top:12px;font-size:13px;color:var(--dim)}
+aside{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--panel);padding:16px 18px;--c:var(--line)}
+.card h2{font-size:15px;font-weight:normal;color:var(--gold);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 .n{display:inline-grid;place-items:center;width:20px;height:20px;background:var(--gold);color:#0b0618;font-size:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row+.row{margin-top:10px}
+.chip{font:inherit;font-size:14px;color:var(--ink);background:#1d1240;border:0;padding:5px 10px;cursor:pointer;--c:#2e1c5c}
+.chip:hover{background:#2a1a58}
+.chip[aria-pressed=true]{background:var(--pink);color:#0b0618;--c:var(--pink)}
+.sw{width:30px;height:30px;border:0;cursor:pointer;position:relative;font:inherit;font-size:12px;color:#0b0618}
+.sw[aria-pressed=true]{outline:2px solid #fff;outline-offset:3px}
+label.f{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+input[type=text],input[type=number],select{font:inherit;font-size:15px;color:var(--ink);background:#0b0618;border:0;padding:6px 10px;width:100%;--c:#3a2470;outline:none}
+input[type=text]:focus,input[type=number]:focus,select:focus{--c:var(--cyan)}
+input[type=color]{width:34px;height:30px;border:0;background:none;cursor:pointer;padding:0}
+.toggle{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;user-select:none}
+.toggle input{appearance:none;width:40px;height:20px;background:#2e1c5c;position:relative;cursor:pointer;flex:none}
+.toggle input::after{content:"";position:absolute;left:3px;top:3px;width:14px;height:14px;background:var(--dim);transition:left .12s steps(2)}
+.toggle input:checked{background:var(--pink)}
+.toggle input:checked::after{left:23px;background:#fff}
+.res[hidden]{display:none}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.btn{font:inherit;font-size:17px;width:100%;border:0;padding:12px 14px;cursor:pointer;color:#0b0618;background:var(--pink);--c:var(--pink);
+  box-shadow:0 -2px 0 0 var(--pink),0 2px 0 0 var(--pink),-2px 0 0 0 var(--pink),2px 0 0 0 var(--pink),0 6px 0 0 #7a1046}
+.btn:active{transform:translateY(3px)}
+.btn.alt{background:var(--cyan);box-shadow:0 -2px 0 0 var(--cyan),0 2px 0 0 var(--cyan),-2px 0 0 0 var(--cyan),2px 0 0 0 var(--cyan),0 6px 0 0 #1a6e7a}
+.btn[disabled]{opacity:.6;cursor:wait}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.note b{color:var(--ink);font-weight:normal}
+.sep{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:10px;margin:6px 0 -4px}
+.sep::before,.sep::after{content:"";flex:1;height:2px;background:var(--line)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,200%);opacity:0;background:var(--panel);padding:12px 18px;font-size:15px;--c:var(--cyan);transition:transform .25s steps(4);z-index:9;max-width:92vw}
+.toast.show{transform:translate(-50%,0);opacity:1}
+footer{padding:10px 28px 30px;font-size:12px;color:var(--dim)}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>像素台北夜景 · 桌布產生器<small>PIXEL TAIPEI NIGHT · WALLPAPER GENERATOR</small></h1>
+  <a class="gh px" href="https://github.com/jassin-chou/Pixel-Taipei-Night" target="_blank" rel="noopener">★ GitHub</a>
+</header>
+
+<main>
+  <section class="stage-wrap">
+    <div class="tabs" role="group" aria-label="預覽模式">
+      <button class="tab px" id="tabStill" aria-pressed="true">靜態桌布預覽</button>
+      <button class="tab px" id="tabLive" aria-pressed="false">動態版預覽（含播放面板）</button>
+    </div>
+    <div class="stage" id="stage"><iframe id="pv" title="桌布預覽" src="wallpaper/index.html?still"></iframe></div>
+    <p class="hint" id="hint">靜態桌布會直接照這個畫面輸出，雨滴、煙火、車流的位置每次下載都會不太一樣。</p>
+  </section>
+
+  <aside>
+    <div class="card px">
+      <h2><span class="n">1</span>城市排列</h2>
+      <div class="row"><button class="chip px" id="reroll">🎲 換一組大樓與招牌</button><span class="note" style="margin:0">#<span id="seed"></span></span></div>
+    </div>
+
+    <div class="card px">
+      <h2><span class="n">2</span>天氣</h2>
+      <div class="row" id="weather"></div>
+    </div>
+
+    <div class="card px">
+      <h2><span class="n">3</span>101 燈光</h2>
+      <div class="row"><button class="chip px" id="lightWeek">依今天星期</button></div>
+      <div class="row" id="swatches"></div>
+      <div class="row"><span class="note" style="margin:0">自訂顏色</span><input type="color" id="lightColor" value="#ff3a6e" aria-label="自訂 101 燈光顏色"></div>
+    </div>
+
+    <div class="card px">
+      <h2><span class="n">4</span>招牌文字</h2>
+      <label class="f" for="bigSign">左邊霓虹大招牌（1–4 個字）</label>
+      <input type="text" id="bigSign" class="px" maxlength="4" value="臺北">
+      <div style="height:10px"></div>
+      <label class="f" for="ledText">屋頂 LED 看板</label>
+      <input type="text" id="ledText" class="px" maxlength="24" placeholder="臺北 TAIPEI">
+    </div>
+
+    <div class="card px">
+      <h2><span class="n">5</span>效果</h2>
+      <label class="toggle"><input type="checkbox" id="fwStill">放煙火</label>
+      <div style="height:10px"></div>
+      <label class="toggle"><input type="checkbox" id="scan" checked>CRT 掃描線</label>
+    </div>
+
+    <div class="card px">
+      <h2><span class="n">6</span>解析度</h2>
+      <select id="res" class="px" aria-label="桌布解析度"></select>
+      <div class="res" id="customRes" hidden>
+        <input type="number" id="cw" class="px" min="640" max="7680" value="1920" aria-label="寬">
+        <input type="number" id="ch" class="px" min="360" max="4320" value="1080" aria-label="高">
+      </div>
+    </div>
+
+    <button class="btn" id="dlPng">⬇ 下載桌布圖片（PNG）</button>
+    <p class="note" style="margin-top:4px">設成桌布：在下載的圖片上按右鍵 →<b>「設為桌面背景」</b>。不用安裝任何軟體。</p>
+
+    <div class="sep">想要會動、顯示正在播放的歌？</div>
+
+    <div class="card px" style="--c:#1a6e7a">
+      <h2 style="color:var(--cyan)"><span class="n" style="background:var(--cyan)">+</span>動態版（需要 Lively 或 Wallpaper Engine）</h2>
+      <p class="note" style="margin:0 0 12px">套用上面所有設定，另外加上動畫、即時顯示 Spotify 播放中的歌曲與封面、時鐘和跨年倒數。</p>
+      <label class="f" for="dynFw">煙火</label>
+      <select id="dynFw" class="px"><option value="nye">跨年夜自動（12/31 23:00 – 1/1 01:00）</option><option value="on">一直放</option><option value="off">關閉</option></select>
+      <div style="height:10px"></div>
+      <label class="f" for="dynPos">播放面板位置</label>
+      <select id="dynPos" class="px"><option value="br">右下</option><option value="bl">左下</option><option value="bc">中下</option></select>
+      <div style="height:10px"></div>
+      <label class="f" for="dynFps">畫面更新率</label>
+      <select id="dynFps" class="px"><option value="15">15 FPS（最省電）</option><option value="24" selected>24 FPS（建議）</option><option value="30">30 FPS</option><option value="60">60 FPS</option></select>
+      <div style="height:12px"></div>
+      <label class="toggle"><input type="checkbox" id="dynClock" checked>顯示時鐘</label>
+      <div style="height:14px"></div>
+      <button class="btn alt" id="dlZip">⬇ 下載動態版（zip）</button>
+      <p class="note"><b>Lively Wallpaper（免費）</b>：把 zip 直接拖進 Lively 視窗。<br><b>Wallpaper Engine</b>：解壓縮到 <code>wallpaper_engine\projects\myprojects\</code>。<br><a href="https://github.com/jassin-chou/Pixel-Taipei-Night#安裝動態版" target="_blank" rel="noopener">完整安裝說明</a></p>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  字型：<a href="https://github.com/ACh-K/Cubic-11" target="_blank" rel="noopener">俐方體 11 號 Cubic 11</a>（SIL OFL 1.1）·
+  程式碼：<a href="https://github.com/jassin-chou/Pixel-Taipei-Night" target="_blank" rel="noopener">MIT</a> ·
+  所有圖片都在你的瀏覽器裡產生，不會上傳到任何地方 · 本專案與台北 101、Spotify 無關聯
+</footer>
+
+<div class="toast px" id="toast" role="status"></div>
+
+<script>
+"use strict";
+// ---------- font
+(async()=>{try{if(window.CUBIC11_WOFF2){const f=new FontFace('Cubic11',`url(data:font/woff2;base64,${window.CUBIC11_WOFF2})`);document.fonts.add(f);await f.load()}}catch(e){}})();
+
+const $=id=>document.getElementById(id);
+const WEEK=['#b04bff','#ff3344','#ff8a2a','#ffe14a','#3dff7a','#3a8bff','#6a5cff']; // Sun..Sat
+const WEEK_LABEL=['日','一','二','三','四','五','六'];
+const WEATHER=[['clear','晴朗'],['cloudy','多雲'],['drizzle','毛毛雨'],['rain','下雨'],['heavy','大雨'],['storm','雷雨'],['fog','起霧']];
+const DPR=window.devicePixelRatio||1;
+const AUTO=[Math.round(screen.width*DPR),Math.round(screen.height*DPR)];
+const RES=[['auto',`自動：你的螢幕 ${AUTO[0]}×${AUTO[1]}`,AUTO],['1920x1080','1920×1080（Full HD）',[1920,1080]],['2560x1440','2560×1440（2K）',[2560,1440]],
+  ['2560x1600','2560×1600（16:10 筆電）',[2560,1600]],['1920x1200','1920×1200（16:10）',[1920,1200]],['3840x2160','3840×2160（4K）',[3840,2160]],
+  ['3440x1440','3440×1440（帶魚螢幕）',[3440,1440]],['1366x768','1366×768',[1366,768]],['custom','自訂…',null]];
+
+const cfg={seed:20261204,weather:'clear',light:'week',lightColor:'#ff3a6e',bigSign:'臺北',ledText:'',fwStill:false,scan:true,res:'auto',
+  dyn:{fireworks:'nye',pos:'br',fps:24,clock:true}};
+let mode='still';
+
+// ---------- build controls
+$('seed').textContent=cfg.seed;
+const wEl=$('weather');
+for(const[k,l]of WEATHER){const b=document.createElement('button');b.className='chip px';b.textContent=l;b.dataset.k=k;b.onclick=()=>{cfg.weather=k;sync()};wEl.appendChild(b)}
+const swEl=$('swatches');
+for(const i of[1,2,3,4,5,6,0]){const b=document.createElement('button');b.className='sw';b.style.background=WEEK[i];b.textContent=WEEK_LABEL[i];b.title=`星期${WEEK_LABEL[i]}的顏色`;
+  b.dataset.c=WEEK[i];b.onclick=()=>{cfg.light='custom';cfg.lightColor=WEEK[i];$('lightColor').value=WEEK[i];sync()};swEl.appendChild(b)}
+$('lightWeek').onclick=()=>{cfg.light='week';sync()};
+$('lightColor').oninput=e=>{cfg.light='custom';cfg.lightColor=e.target.value;sync()};
+const resEl=$('res');for(const[k,l]of RES){const o=document.createElement('option');o.value=k;o.textContent=l;resEl.appendChild(o)}
+resEl.onchange=()=>{cfg.res=resEl.value;$('customRes').hidden=cfg.res!=='custom';layoutStage()};
+for(const id of['cw','ch'])$(id).oninput=()=>{if(cfg.res==='custom')layoutStage()};
+$('reroll').onclick=()=>{cfg.seed=Math.floor(Math.random()*1e9)+1;$('seed').textContent=cfg.seed;sync()};
+let tmr;for(const id of['bigSign','ledText'])$(id).oninput=e=>{cfg[id]=e.target.value.trim();clearTimeout(tmr);tmr=setTimeout(sync,250)};
+$('fwStill').onchange=e=>{cfg.fwStill=e.target.checked;sync()};
+$('scan').onchange=e=>{cfg.scan=e.target.checked;sync()};
+$('dynFw').onchange=e=>{cfg.dyn.fireworks=e.target.value;sync()};
+$('dynPos').onchange=e=>{cfg.dyn.pos=e.target.value;sync()};
+$('dynFps').onchange=e=>{cfg.dyn.fps=+e.target.value;sync()};
+$('dynClock').onchange=e=>{cfg.dyn.clock=e.target.checked;sync()};
+
+// ---------- presets
+function basePreset(){return{seed:cfg.seed,weather:cfg.weather,light:cfg.light,lightColor:cfg.lightColor,bigSign:cfg.bigSign||'臺北',ledText:cfg.ledText,scan:cfg.scan}}
+const stillPreset=()=>({...basePreset(),fireworks:cfg.fwStill?'on':'off'});
+const dynPreset=()=>({...basePreset(),fireworks:cfg.dyn.fireworks,pos:cfg.dyn.pos,fps:cfg.dyn.fps,clock:cfg.dyn.clock});
+const previewPreset=()=>mode==='still'?stillPreset():{...dynPreset(),fireworks:cfg.dyn.fireworks==='off'?'off':'on'}; // show fireworks in the live preview unless switched off
+
+function sync(){
+  for(const b of wEl.children)b.setAttribute('aria-pressed',b.dataset.k===cfg.weather);
+  $('lightWeek').setAttribute('aria-pressed',cfg.light==='week');
+  for(const b of swEl.children)b.setAttribute('aria-pressed',cfg.light==='custom'&&b.dataset.c===cfg.lightColor);
+  const w=pv.contentWindow;if(w&&w.applyPreset){try{w.applyPreset(previewPreset())}catch(e){}}
+}
+
+// ---------- preview stage (iframe rendered at 1080 CSS px tall, scaled to fit)
+const pv=$('pv'),stage=$('stage');
+function resolution(){if(cfg.res==='custom'){const w=Math.max(640,Math.min(7680,+$('cw').value||1920)),h=Math.max(360,Math.min(4320,+$('ch').value||1080));return[w,h]}
+  return(RES.find(r=>r[0]===cfg.res)||RES[0])[2]}
+function layoutStage(){const[rw,rh]=resolution();const ar=rw/rh;const ih=1080,iw=Math.round(ih*ar);
+  pv.style.width=iw+'px';pv.style.height=ih+'px';const sw=stage.clientWidth;stage.style.height=Math.round(sw/ar)+'px';pv.style.transform=`scale(${sw/iw})`}
+addEventListener('resize',layoutStage);
+pv.addEventListener('load',()=>{const w=pv.contentWindow;let n=0;(function wait(){if(w.applyPreset&&w.renderStill){w.applyPreset(previewPreset())}else if(n++<50)setTimeout(wait,100)})()});
+function setMode(m){mode=m;$('tabStill').setAttribute('aria-pressed',m==='still');$('tabLive').setAttribute('aria-pressed',m==='live');
+  $('hint').textContent=m==='still'?'靜態桌布會直接照這個畫面輸出，雨滴、煙火、車流的位置每次下載都會不太一樣。':'動態版預覽：播放面板這裡用一首示範歌曲，實際使用時會顯示你正在播放的音樂。';
+  pv.src='wallpaper/index.html?'+(m==='still'?'still':'demo')}
+$('tabStill').onclick=()=>setMode('still');$('tabLive').onclick=()=>setMode('live');
+
+function toast(msg,ms=5200){const t=$('toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),ms)}
+const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+async function renderWith(preset,w,h){const win=pv.contentWindow;win.applyPreset(preset);const c=win.renderStill(w,h,{scan:preset.scan});win.applyPreset(previewPreset());return c}
+
+// ---------- PNG
+$('dlPng').onclick=async()=>{
+  const btn=$('dlPng');btn.disabled=true;btn.textContent='產生中…';
+  try{await new Promise(r=>setTimeout(r,30));const[w,h]=resolution();const c=await renderWith(stillPreset(),w,h);
+    save(await toBlob(c,'image/png'),`pixel-taipei-night-${w}x${h}.png`);
+    toast('✔ 已下載！在圖片上按右鍵 →「設為桌面背景」就完成了。')}
+  catch(e){console.error(e);toast('產生失敗，請重新整理頁面再試一次。')}
+  finally{btn.disabled=false;btn.textContent='⬇ 下載桌布圖片（PNG）'}
+};
+
+// ---------- dynamic package (zip)
+const FILES=['index.html','cubic11-font.js','LivelyInfo.json','LivelyProperties.json','project.json','OFL-Cubic11.txt'];
+$('dlZip').onclick=async()=>{
+  const btn=$('dlZip');btn.disabled=true;btn.textContent='打包中…';
+  try{
+    if(!window.JSZip)throw new Error('JSZip not loaded');
+    const zip=new JSZip(),p=dynPreset(),got={};
+    await Promise.all(FILES.map(async f=>{const r=await fetch('wallpaper/'+f,{cache:'no-cache'});if(!r.ok)throw new Error(f);got[f]=await r.text()}));
+    // bake the settings into the page
+    const json=JSON.stringify(p).replace(/</g,'\\u003c');
+    if(!got['index.html'].includes('window.PTN_PRESET=null;'))throw new Error('preset hook missing');
+    got['index.html']=got['index.html'].replace('window.PTN_PRESET=null;','window.PTN_PRESET='+json+';');
+    // matching defaults for the Lively / Wallpaper Engine settings menus
+    const W_IDX=WEATHER.findIndex(x=>x[0]===p.weather),FW_IDX=['nye','on','off'].indexOf(p.fireworks),POS_IDX=['br','bl','bc'].indexOf(p.pos),L_IDX=p.light==='custom'?2:0;
+    const lp=JSON.parse(got['LivelyProperties.json']);
+    lp.panelPos.value=POS_IDX;lp.weather.value=W_IDX;lp.fireworks.value=FW_IDX;lp.towerLight.value=L_IDX;
+    lp.showClock.value=p.clock;lp.scanlines.value=p.scan;lp.fps.value=p.fps;
+    got['LivelyProperties.json']=JSON.stringify(lp,null,2);
+    const pj=JSON.parse(got['project.json']),pp=pj.general.properties;
+    pp.panelpos.value=String(POS_IDX);pp.weather.value=String(W_IDX);pp.fireworks.value=String(FW_IDX);pp.towerlight.value=String(L_IDX);
+    pp.showclock.value=p.clock;pp.scanlines.value=p.scan;pj.title='Pixel Taipei Night · 我的版本';
+    got['project.json']=JSON.stringify(pj,null,2);
+    const li=JSON.parse(got['LivelyInfo.json']);li.Title='Pixel Taipei Night · 我的版本';got['LivelyInfo.json']=JSON.stringify(li,null,2);
+    for(const f of FILES)zip.file(f,got[f]);
+    // previews of *this* configuration
+    const c=await renderWith({...p,fireworks:p.fireworks==='on'?'on':'off'},1280,720);
+    const pc=document.createElement('canvas');pc.width=640;pc.height=360;const g=pc.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(c,0,0,640,360);
+    zip.file('preview.jpg',await toBlob(pc,'image/jpeg',.9));
+    const tc=document.createElement('canvas');tc.width=300;tc.height=300;const tg=tc.getContext('2d');tg.imageSmoothingEnabled=false;tg.drawImage(c,(1280-720)/2+60,0,720,720,0,0,300,300);
+    zip.file('thumbnail.jpg',await toBlob(tc,'image/jpeg',.9));
+    save(await zip.generateAsync({type:'blob',compression:'DEFLATE'}),'PixelTaipeiNight-custom.zip');
+    toast('✔ 已下載動態版！把 zip 拖進 Lively 視窗就能用（不用解壓縮）。',6500);
+  }catch(e){console.error(e);toast('打包失敗：'+(e.message||e)+'。請重新整理頁面再試一次。')}
+  finally{btn.disabled=false;btn.textContent='⬇ 下載動態版（zip）'}
+};
+
+layoutStage();sync();
+</script>
+</body>
+</html>

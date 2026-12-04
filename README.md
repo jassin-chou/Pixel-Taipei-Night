@@ -5,6 +5,11 @@ Pixel-art Taipei night live wallpaper with Spotify now-playing, weather & Taipei
 
 ![screenshot](docs/screenshot.png)
 
+### 🎨 [線上桌布產生器 · Online generator → jassin-chou.github.io/Pixel-Taipei-Night](https://jassin-chou.github.io/Pixel-Taipei-Night/)
+
+不用安裝任何軟體：在網頁上選天氣、101 燈光、招牌文字和煙火，下載符合螢幕解析度的桌布圖片，或下載套用相同設定的動態版。
+No install needed: pick the weather, 101 lighting, sign text, and fireworks in your browser, then download a wallpaper image at your screen's resolution, or a live version with the same settings.
+
 **[中文](#中文) · [English](#english)**
 
 ---
@@ -29,9 +34,19 @@ Windows 的像素風台北夜景動態桌布。即時顯示 Spotify 播放中的
 ![weather](docs/weather.png)
 <sub>左上：晴朗　右上：毛毛雨　左下：雷雨（閃電瞬間）　右下：起霧 · clear / drizzle / storm / fog</sub>
 
-### 安裝
+### 兩種用法
 
-先到 [Releases](../../releases/latest) 下載 `TaipeiNight-wallpaper.zip`。
+| | 靜態桌布 | 動態桌布 |
+|---|---|---|
+| 取得方式 | [網頁產生器](https://jassin-chou.github.io/Pixel-Taipei-Night/) → 下載 PNG | 網頁產生器 → 下載動態版，或到 [Releases](../../releases/latest) 下載 |
+| 需要安裝 | 不用，圖片按右鍵「設為桌面背景」 | Lively Wallpaper 或 Wallpaper Engine |
+| 動畫、播放中的歌、時鐘、跨年倒數 | — | ✔ |
+
+網頁產生器可以自訂：城市排列（隨機）、天氣、101 燈光顏色、左側霓虹大招牌（1–4 字）、屋頂 LED 看板文字、煙火、CRT 掃描線、解析度（自動偵測，手機也可以用）。所有圖片都在瀏覽器裡產生，不會上傳。
+
+### 安裝動態版
+
+從網頁產生器下載動態版，或到 [Releases](../../releases/latest) 下載 `TaipeiNight-wallpaper.zip`。
 
 **Lively Wallpaper（推薦，免費）**
 1. 從 Microsoft Store 安裝 Lively Wallpaper
@@ -90,9 +105,19 @@ A pixel-art Taipei night live wallpaper for Windows. Shows what's playing on Spo
 - A **rooftop LED billboard** scrolls the current song title, and a side billboard shows a music-reactive spectrum.
 - A pixel clock, with Chinese text set in the open-source Taiwanese pixel font *Cubic 11*.
 
-### Install
+### Two ways to use it
 
-Download `TaipeiNight-wallpaper.zip` from [Releases](../../releases/latest).
+| | Static wallpaper | Live wallpaper |
+|---|---|---|
+| Get it | [Online generator](https://jassin-chou.github.io/Pixel-Taipei-Night/) → download PNG | Online generator → download the live version, or grab it from [Releases](../../releases/latest) |
+| Requires | Nothing. Right-click the image → *Set as desktop background* | Lively Wallpaper or Wallpaper Engine |
+| Animation, now playing, clock, NYE countdown | — | ✔ |
+
+The generator lets you customize the city layout (random), weather, Taipei 101 color, the big neon sign (1–4 characters), the rooftop LED text, fireworks, CRT scanlines, and resolution (auto-detected; phones work too). Everything is rendered in your browser and nothing is uploaded.
+
+### Install the live version
+
+Download the live version from the generator, or get `TaipeiNight-wallpaper.zip` from [Releases](../../releases/latest).
 
 **Lively Wallpaper (recommended, free)**
 1. Install Lively Wallpaper from the Microsoft Store.
@@ -138,6 +163,7 @@ No network access at all. Track info is processed locally, and the wallpaper sen
 ## Project structure · 檔案結構
 
 ```
+index.html                 # 網頁產生器 · web generator (GitHub Pages)
 wallpaper/
 ├─ index.html              # 桌布本體 · the wallpaper (scene, panel, weather, fireworks)
 ├─ cubic11-font.js         # 內嵌像素字型 · embedded pixel font (base64)
