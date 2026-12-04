@@ -1,0 +1,153 @@
+{
+  "file": "index.html",
+  "preview": "preview.jpg",
+  "title": "Pixel Taipei Night · 像素台北夜景",
+  "type": "web",
+  "general": {
+    "supportsaudioprocessing": true,
+    "properties": {
+      "panelpos": {
+        "order": 0,
+        "text": "播放面板位置",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          {
+            "label": "右下",
+            "value": "0"
+          },
+          {
+            "label": "左下",
+            "value": "1"
+          },
+          {
+            "label": "中下",
+            "value": "2"
+          }
+        ]
+      },
+      "towerlight": {
+        "order": 3,
+        "text": "101 燈光",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          {
+            "label": "依星期",
+            "value": "0"
+          },
+          {
+            "label": "跟隨封面顏色",
+            "value": "1"
+          }
+        ]
+      },
+      "showclock": {
+        "order": 4,
+        "text": "顯示時鐘與天氣",
+        "type": "bool",
+        "value": true
+      },
+      "pixelcover": {
+        "order": 5,
+        "text": "像素化封面",
+        "type": "bool",
+        "value": true
+      },
+      "scanlines": {
+        "order": 6,
+        "text": "CRT 掃描線",
+        "type": "bool",
+        "value": true
+      },
+      "weather": {
+        "order": 1,
+        "text": "天氣",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          {
+            "label": "即時天氣",
+            "value": "0"
+          },
+          {
+            "label": "晴朗（不下雨）",
+            "value": "1"
+          },
+          {
+            "label": "多雲",
+            "value": "2"
+          },
+          {
+            "label": "毛毛雨",
+            "value": "3"
+          },
+          {
+            "label": "下雨",
+            "value": "4"
+          },
+          {
+            "label": "大雨",
+            "value": "5"
+          },
+          {
+            "label": "雷雨",
+            "value": "6"
+          },
+          {
+            "label": "起霧",
+            "value": "7"
+          }
+        ]
+      },
+      "city": {
+        "order": 2,
+        "text": "即時天氣城市",
+        "type": "combo",
+        "value": "0",
+        "options": [
+          {
+            "label": "臺北",
+            "value": "0"
+          },
+          {
+            "label": "新北",
+            "value": "1"
+          },
+          {
+            "label": "基隆",
+            "value": "2"
+          },
+          {
+            "label": "桃園",
+            "value": "3"
+          },
+          {
+            "label": "新竹",
+            "value": "4"
+          },
+          {
+            "label": "臺中",
+            "value": "5"
+          },
+          {
+            "label": "臺南",
+            "value": "6"
+          },
+          {
+            "label": "高雄",
+            "value": "7"
+          },
+          {
+            "label": "宜蘭",
+            "value": "8"
+          },
+          {
+            "label": "花蓮",
+            "value": "9"
+          }
+        ]
+      }
+    }
+  }
+}

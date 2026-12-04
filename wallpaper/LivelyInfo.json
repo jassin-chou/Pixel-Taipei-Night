@@ -1,0 +1,14 @@
+{
+  "AppVersion": "2.0.7.0",
+  "Title": "Pixel Taipei Night · 像素台北夜景",
+  "Thumbnail": "thumbnail.jpg",
+  "Preview": "preview.jpg",
+  "Desc": "像素風台北夜景：即時天氣（晴/雨/雷雨/霧）、101 依星期變色、高架捷運、機車車流、夜市招牌，並即時顯示正在播放的歌曲與封面。",
+  "Author": "jassin-chou",
+  "License": "Code: MIT · Font: Cubic 11 (SIL OFL 1.1) · Weather: Open-Meteo (CC BY 4.0)",
+  "Contact": "https://github.com/jassin-chou/Pixel-Taipei-Night",
+  "Type": 1,
+  "FileName": "index.html",
+  "Arguments": "--audio --system-nowplaying",
+  "IsAbsolutePath": false
+}

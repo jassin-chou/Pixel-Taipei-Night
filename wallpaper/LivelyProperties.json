@@ -1,0 +1,76 @@
+{
+  "panelPos": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "播放面板位置",
+    "items": [
+      "右下",
+      "左下",
+      "中下"
+    ]
+  },
+  "weather": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "天氣",
+    "items": [
+      "即時天氣（自動）",
+      "晴朗（不下雨）",
+      "多雲",
+      "毛毛雨",
+      "下雨",
+      "大雨",
+      "雷雨",
+      "起霧"
+    ]
+  },
+  "city": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "即時天氣城市",
+    "items": [
+      "臺北",
+      "新北",
+      "基隆",
+      "桃園",
+      "新竹",
+      "臺中",
+      "臺南",
+      "高雄",
+      "宜蘭",
+      "花蓮"
+    ]
+  },
+  "towerLight": {
+    "type": "dropdown",
+    "value": 0,
+    "text": "101 燈光",
+    "items": [
+      "依星期（一紅二橙三黃四綠五藍六靛日紫）",
+      "跟隨歌曲封面顏色"
+    ]
+  },
+  "showClock": {
+    "type": "checkbox",
+    "value": true,
+    "text": "顯示時鐘與天氣"
+  },
+  "pixelCover": {
+    "type": "checkbox",
+    "value": true,
+    "text": "像素化封面"
+  },
+  "scanlines": {
+    "type": "checkbox",
+    "value": true,
+    "text": "CRT 掃描線"
+  },
+  "fps": {
+    "type": "slider",
+    "value": 24,
+    "min": 10,
+    "max": 60,
+    "step": 5,
+    "text": "FPS 上限（越低越省電，建議 15–24）"
+  }
+}

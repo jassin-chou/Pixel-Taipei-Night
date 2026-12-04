@@ -1,0 +1,4 @@
+# The font is stored as base64 JavaScript; keep it out of language stats and diffs.
+wallpaper/cubic11-font.js linguist-generated=true -diff
+*.json text eol=lf
+*.html text eol=lf
